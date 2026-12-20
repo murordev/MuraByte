@@ -1,0 +1,69 @@
+plugins {
+    id 'com.android.application'
+}
+
+// The per-kernel profiles live at the repository root so the exploit can be
+// built and run without the APK. Package them as assets/conf/**, which is
+// where UserService.install() unpacks them from. conf/unsupported/ holds
+// profiles the factory kernel config cannot run (no
+// CONFIG_POSIX_CPU_TIMERS_TASK_WORK); shipping them would only let a user pick
+// one and watch it fail, so they stay out of the APK.
+def confAssets = layout.buildDirectory.dir('generated/conf-assets')
+def syncConfAssets = tasks.register('syncConfAssets', Sync) {
+    from rootProject.file('conf')
+    exclude 'unsupported/**'
+    into confAssets.map { it.dir('conf') }
+}
+
+android {
+    namespace 'com.kpgc.timerroot'
+    compileSdk 36
+
+    sourceSets {
+        main {
+            assets.srcDir confAssets
+        }
+    }
+
+    defaultConfig {
+        applicationId 'dev.muror.murabytepixel'
+        minSdk 36
+        targetSdk 36
+        versionCode 1
+        versionName '1.0'
+    }
+
+    buildFeatures {
+        aidl true
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'),
+                    'proguard-rules.pro'
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_11
+        targetCompatibility JavaVersion.VERSION_11
+    }
+}
+
+dependencies {
+    implementation 'androidx.appcompat:appcompat:1.7.0'
+    implementation 'com.google.android.material:material:1.14.0'
+    implementation 'dev.rikka.shizuku:api:13.1.5'
+    implementation 'dev.rikka.shizuku:provider:13.1.5'
+}
+
+// preBuild runs before every build, but merge*Assets is also invoked directly
+// by IDE and unit-test tasks, so wire the copy into it explicitly.
+tasks.named('preBuild').configure {
+    dependsOn syncConfAssets
+}
+tasks.matching { it.name.startsWith('merge') && it.name.endsWith('Assets') }
+        .configureEach {
+            dependsOn syncConfAssets
+        }

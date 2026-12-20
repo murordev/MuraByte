@@ -1,0 +1,18 @@
+# build output
+build/
+.gradle/
+local.properties
+app/build/
+.cxx/
+*.idsig
+
+# signing keys stay private
+*.keystore
+*.jks
+
+# ide / os
+.idea/
+*.iml
+.DS_Store
+__pycache__/
+*.pyc

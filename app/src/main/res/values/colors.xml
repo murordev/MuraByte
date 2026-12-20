@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<resources>
+    <color name="bg">#FF080B12</color>
+    <color name="green">#FF35D6FF</color>
+    <color name="ic_launcher_background">#FFFFFFFF</color>
+
+    <!--
+        MuraByte-pixel brand seed palette: deep navy surfaces with cyan and
+        violet accents. Used as the static palette on every Android version.
+    -->
+    <color name="seed_primary">#FF35D6FF</color>
+    <color name="seed_on_primary">#FF003543</color>
+    <color name="seed_primary_container">#FF0B4A5C</color>
+    <color name="seed_on_primary_container">#FFB8EAFF</color>
+    <color name="seed_secondary_container">#FF27304E</color>
+    <color name="seed_on_secondary_container">#FFD9DDFF</color>
+</resources>
