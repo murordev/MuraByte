@@ -16,3 +16,7 @@ app/build/
 .DS_Store
 __pycache__/
 *.pyc
+
+# release binaries live in GitHub Releases, not in git
+/*.apk
+/*.idsig
