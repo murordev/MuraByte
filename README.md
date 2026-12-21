@@ -21,12 +21,10 @@
 
 **MuraByte-pixel** (launcher label: **MuraByte**) turns the whole temporary-root workflow into a single action. It checks for the bundled Shizuku and KernelSU Manager, runs the CVE-2026-98260 exploit, and late-loads KernelSU without a PC.
 
-- **One button, full chain:** `Root` → wavy progress indicator → `Open KernelSU`.
+- **One button, full chain:** `Root` → `Open KernelSU`.
 - **Everything bundled in the APK:** the `timer` exploit binary, 178 kernel profiles, Shizuku v13.6.0, and KernelSU Manager v3.3.2 — nothing is downloaded at runtime.
 - **Material You (Material 3):** dynamic colors, tonal cards, and the official Material 3 Expressive wavy progress indicator while the exploit runs.
-- **Logo:** a cat holding a wrench — adaptive launcher icon and in-app header.
 - **No bootloader unlock and no partition writes:** root is temporary and disappears after a reboot.
-- **Minimum Android version:** Android 16 (API 36), arm64-v8a.
 
 ## Screenshots
 
