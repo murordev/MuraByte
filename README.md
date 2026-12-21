@@ -8,7 +8,7 @@
 ![Android 16+](https://img.shields.io/badge/Android-16%2B%20%C2%B7%20API%2036-3DDC84?logo=android&logoColor=white)
 ![arm64-v8a](https://img.shields.io/badge/ABI-arm64--v8a-5E5CE6)
 ![Material You](https://img.shields.io/badge/UI-Material%20You-6750A4)
-![Release](https://img.shields.io/github/v/release/murordev/MuraByte-pixel?label=release&color=2ea44f)
+![Release](https://img.shields.io/github/v/release/murordev/MuraByte?label=release&color=2ea44f)
 ![License](https://img.shields.io/badge/license-MITNC--1.0-blue)
 
 **Developer:** [@murordev](https://t.me/murordev) · **Telegram:** [t.me/murordev](https://t.me/murordev) · **GitHub:** [murordev](https://github.com/murordev)
@@ -22,7 +22,7 @@
 **MuraByte-pixel** (launcher label: **MuraByte**) turns the whole temporary-root workflow into a single action. It checks for the bundled Shizuku and KernelSU Manager, runs the CVE-2026-98260 exploit, and late-loads KernelSU without a PC.
 
 - **One button, full chain:** `Root` → `Open KernelSU`.
-- **Everything bundled in the APK:** the `timer` exploit binary, 179 kernel profiles, Shizuku v13.6.0, and KernelSU Manager v3.3.2 — nothing is downloaded at runtime.
+- **Everything bundled in the APK:** the `timer` exploit binary, 213 kernel profiles, Shizuku v13.6.0, and KernelSU Manager v3.3.2 — nothing is downloaded at runtime.
 - **Material You (Material 3):** dynamic colors, tonal cards, and the official Material 3 Expressive wavy progress indicator while the exploit runs.
 - **No bootloader unlock and no partition writes:** root is temporary and disappears after a reboot.
 
@@ -34,7 +34,7 @@
 
 ## Installation
 
-1. Download the latest APK from [**GitHub Releases**](https://github.com/murordev/MuraByte-pixel/releases/latest) — direct link: [`MuraByte-pixel-v1.0.0.apk`](https://github.com/murordev/MuraByte-pixel/releases/download/v1.0.0/MuraByte-pixel-v1.0.0.apk). Binaries are distributed only through Releases and are not committed to the source tree.
+1. Download the latest APK from [**GitHub Releases**](https://github.com/murordev/MuraByte/releases/latest) — direct link: [`MuraByte-pixel-v1.0.0.apk`](https://github.com/murordev/MuraByte/releases/download/v1.0.0/MuraByte-pixel-v1.0.0.apk). Binaries are distributed only through Releases and are not committed to the source tree.
 2. Install it on a Google Pixel running Android 16 or newer.
 3. Open the app and tap **Root**:
    - if Shizuku is not installed yet, the app opens the installer for the bundled Shizuku; after installing, tap **Root** again;
@@ -87,7 +87,7 @@ aarch64-linux-android21-clang -O2 -ffunction-sections -fdata-sections \
 
 - `app/` — Android application (Java, Material 3, no Kotlin/Compose)
 - `p7a/timer_p7a.c` — CVE-2026-98260 exploit source
-- `conf/` — 179 HOCON kernel profiles (symbol addresses, struct layouts, slab parameters)
+- `conf/` — 213 HOCON kernel profiles (symbol addresses, struct layouts, slab parameters)
 - `artwork/` — source logo and generated icons
 - `screenshots/` — current app screenshots
 
