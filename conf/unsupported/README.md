@@ -46,6 +46,7 @@ different vulnerability.
 | `5.15.194-…-ab15212794` | vermeer (Redmi K70 / POCO F6 Pro) | A |
 | `5.15.194-…-ab15936612` | zircon (Redmi Note 13 Pro+ 5G) | A |
 | `5.15.194-…-ab15004895` | zephyr (Redmi Note 17 4G) | A |
+| `5.15.197-android13-8-o-01214-gbee5b6ef6244` | OnePlus 11 / 12R / Ace 3 / Nord CE 4 / Open, OPPO Find N3 / K12+ | A |
 | `samsung-a15xzh-5.15.189` | Galaxy A15 5G (a15xzh) | A |
 | `samsung-s23-5.15.197` | Galaxy S23 | A |
 | `samsung-s23fe-5.10.240` | Galaxy S23 FE | A |
