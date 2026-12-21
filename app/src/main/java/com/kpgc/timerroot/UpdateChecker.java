@@ -15,7 +15,7 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 
 /**
- * Checks GitHub for a newer MuraByte-pixel build.
+ * Checks GitHub for a newer MuraByte build.
  *
  * The release metadata carries no version: the tag is a codename and the body
  * is free text. The APK asset is the only source of truth, so a check reads it
@@ -37,9 +37,10 @@ final class UpdateChecker {
     private static final String API_LATEST = "https://api.github.com/repos/" + REPO
             + "/releases/"
             + ("latest".equals(RELEASE_TAG) ? "latest" : "tags/" + RELEASE_TAG);
-    private static final String APK_ASSET = "MuraByte-pixel.apk";
-    /** The APK is about 1 MB today; refuse anything wildly larger. */
-    private static final long MAX_APK_BYTES = 32L * 1024 * 1024;
+    /** Release assets are named MuraByte-<version>.apk or MuraByte.apk. */
+    private static final String APK_PREFIX = "MuraByte";
+    /** The APK is about 35 MB today; refuse anything wildly larger. */
+    private static final long MAX_APK_BYTES = 64L * 1024 * 1024;
 
     private static final String PREFS = "updates";
     private static final String KEY_AUTO = "auto";
@@ -176,16 +177,18 @@ final class UpdateChecker {
             if (assets != null) {
                 for (int i = 0; i < assets.length(); i++) {
                     JSONObject candidate = assets.optJSONObject(i);
-                    if (candidate != null
-                            && APK_ASSET.equals(candidate.optString("name"))) {
-                        asset = candidate;
-                        break;
+                    if (candidate != null) {
+                        String name = candidate.optString("name");
+                        if (name.startsWith(APK_PREFIX) && name.endsWith(".apk")) {
+                            asset = candidate;
+                            break;
+                        }
                     }
                 }
             }
             if (asset == null) {
                 return result(context, false, null, 0, releaseUrl,
-                        "the latest release has no " + APK_ASSET, installed);
+                        "the latest release has no " + APK_PREFIX + " APK", installed);
             }
 
             String stamp = asset.optString("updated_at", "");

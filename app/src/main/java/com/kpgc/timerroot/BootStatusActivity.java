@@ -285,7 +285,7 @@ public class BootStatusActivity extends Activity {
         panel.addView(ring, ringParams);
 
         title = new AppTitleView(this);
-        title.setText("MuraByte-pixel");
+        title.setText("MuraByte");
         title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 32);
         title.setGravity(Gravity.CENTER);
         panel.addView(title);
@@ -443,7 +443,7 @@ public class BootStatusActivity extends Activity {
                 } else if (state == AutoRoot.STAGE_FAILED) {
                     title.setText("Auto-root failed");
                 } else {
-                    title.setText("MuraByte-pixel");
+                    title.setText("MuraByte");
                 }
                 subtitle.setText(shorten(text, 240));
                 ring.setState(state);
@@ -463,7 +463,7 @@ public class BootStatusActivity extends Activity {
             if (state == AutoRoot.STAGE_OK) {
                 detail.setText("completed");
             } else if (state == AutoRoot.STAGE_FAILED) {
-                detail.setText("unlock and open MuraByte-pixel to retry");
+                detail.setText("unlock and open MuraByte to retry");
             } else {
                 detail.setText("auto-root is running · " + time);
             }

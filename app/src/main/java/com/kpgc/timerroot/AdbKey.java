@@ -12,7 +12,7 @@ import java.security.spec.PKCS8EncodedKeySpec;
 import java.util.Base64;
 
 /**
- * The RSA key MuraByte-pixel uses on its own localhost ADB channel.
+ * The RSA key MuraByte uses on its own localhost ADB channel.
  *
  * The public half has to be written in the exact binary format adbd stores in
  * /data/misc/adb/adb_keys and sends in A_AUTH RSAPUBLICKEY: one line of

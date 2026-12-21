@@ -5,7 +5,7 @@
     <color name="ic_launcher_background">#FFFFFFFF</color>
 
     <!--
-        MuraByte-pixel brand seed palette: deep navy surfaces with cyan and
+        MuraByte brand seed palette: deep navy surfaces with cyan and
         violet accents. Used as the static palette on every Android version.
     -->
     <color name="seed_primary">#FF35D6FF</color>

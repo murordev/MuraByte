@@ -164,9 +164,9 @@ final class LogBundle {
     }
 
     private static String readme(Context context) {
-        return "MuraByte-pixel log bundle\n"
+        return "MuraByte log bundle\n"
                 + "====================\n\n"
-                + "This zip was written by MuraByte-pixel " + versionName(context) + ".\n\n"
+                + "This zip was written by MuraByte " + versionName(context) + ".\n\n"
                 + "How to use it\n"
                 + "-------------\n"
                 + "1. Open https://github.com/" + UpdateChecker.REPO + "/issues/new\n"

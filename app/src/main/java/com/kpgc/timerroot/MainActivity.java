@@ -345,7 +345,7 @@ public class MainActivity extends Activity {
         attachShizukuListeners();
         showTab(0);
         refreshDetails();
-        addLog("MuraByte-pixel ready");
+        addLog("MuraByte ready");
         maybeOfferLogBundle();
         updateAutoRootUi();
         updateUpdateUi();
@@ -774,7 +774,7 @@ public class MainActivity extends Activity {
 
         body.addView(spacer(28));
         TextView footer = new TextView(this);
-        footer.setText("MuraByte-pixel " + versionName());
+        footer.setText("MuraByte " + versionName());
         footer.setTextColor(cOnSurfaceVariant);
         footer.setAlpha(0.6f);
         footer.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11);
@@ -900,7 +900,7 @@ public class MainActivity extends Activity {
         addSection(body, "Shizuku");
         LinearLayout shizuku = paddedCard();
         shizuku.addView(bodyText("Shizuku runs the exploit as the shell user. "
-                + "Start it from its app, then grant MuraByte-pixel access here."));
+                + "Start it from its app, then grant MuraByte access here."));
         shizuku.addView(spacer(14));
         shizuku.addView(compactButton("Check & grant access", v -> showShizuku()));
         body.addView(shizuku);
@@ -1052,7 +1052,7 @@ public class MainActivity extends Activity {
         body.addView(spacer(12));
         body.addView(hintCard("KernelSU's module init forces SELinux back to "
                 + "Enforcing about half a second after it late-loads, which "
-                + "overwrites the exploit's own write. With this on, MuraByte-pixel "
+                + "overwrites the exploit's own write. With this on, MuraByte "
                 + "runs setenforce 0 through su and confirms it afterwards. "
                 + "Turn it off to leave the kernel at whatever state KernelSU "
                 + "settles on; the exploit's own permissive write still happens. "
@@ -1113,7 +1113,7 @@ public class MainActivity extends Activity {
 
         addSection(body, "Logs");
         LinearLayout logsCard = paddedCard();
-        logsCard.addView(bodyText("MuraByte-pixel keeps every log it writes on the"
+        logsCard.addView(bodyText("MuraByte keeps every log it writes on the"
                 + " phone. \"Export logs\" packs them into one zip to attach to a"
                 + " GitHub issue, which is how a broken kernel profile or a failed"
                 + " boot gets looked at."));
@@ -1156,7 +1156,7 @@ public class MainActivity extends Activity {
     }
 
     private void buildAboutSettings(LinearLayout body) {
-        addSection(body, "MuraByte-pixel");
+        addSection(body, "MuraByte");
         LinearLayout info = card();
         addRow(info, "VERSION", versionName(), true);
         addRow(info, "PACKAGE", getPackageName(), true);
@@ -1166,7 +1166,7 @@ public class MainActivity extends Activity {
         body.addView(spacer(12));
 
         LinearLayout dev = paddedCard();
-        dev.addView(bodyText("MuraByte-pixel is a temporary-root toolkit for Pixel "
+        dev.addView(bodyText("MuraByte is a temporary-root toolkit for Pixel "
                 + "devices. It bundles the TimerRoot exploit (CVE-2026-98260), "
                 + "the Shizuku APK, the KernelSU manager APK and every kernel "
                 + "profile the exploit ships."));
@@ -1187,7 +1187,7 @@ public class MainActivity extends Activity {
         body.addView(hintCard("Exploit: TimerRoot / chillets-laboratory "
                 + "(CVE-2026-98260, upstream author MVN123123123123123 and "
                 + "contributors). KernelSU by tiann and contributors. "
-                + "Shizuku by Rikka. MuraByte-pixel packaging and UI by @murordev."));
+                + "Shizuku by Rikka. MuraByte packaging and UI by @murordev."));
     }
 
 
@@ -1400,14 +1400,14 @@ public class MainActivity extends Activity {
         titleRow.setGravity(Gravity.CENTER_VERTICAL);
 
         AppTitleView name = new AppTitleView(this);
-        name.setText("MuraByte-pixel");
+        name.setText("MuraByte");
         name.setTextSize(TypedValue.COMPLEX_UNIT_SP, 34);
         titleRow.addView(name, new LinearLayout.LayoutParams(0,
                 ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 
         ImageView logo = new ImageView(this);
         logo.setImageResource(R.drawable.logo_murabyte);
-        logo.setContentDescription("MuraByte-pixel logo");
+        logo.setContentDescription("MuraByte logo");
         int logoSide = dp(58);
         LinearLayout.LayoutParams logoParams = new LinearLayout.LayoutParams(logoSide, logoSide);
         logoParams.leftMargin = dp(8);
@@ -2546,7 +2546,7 @@ public class MainActivity extends Activity {
             toast("Install Shizuku first");
             new MaterialAlertDialogBuilder(this)
                     .setTitle("Shizuku is not installed")
-                    .setMessage("MuraByte-pixel runs the exploit through Shizuku, and"
+                    .setMessage("MuraByte runs the exploit through Shizuku, and"
                             + " Shizuku is not on this device.\n\n"
                             + "Install it from github.com/RikkaApps/Shizuku/"
                             + "releases, open it once and give it"
@@ -2610,7 +2610,7 @@ public class MainActivity extends Activity {
      * Asks Shizuku to push its binder again, without the user leaving the app.
      *
      * The server pushes the binder when a pid it has not pushed to before goes
-     * foreground - once per pid. MuraByte-pixel started the server while it was
+     * foreground - once per pid. MuraByte started the server while it was
      * already in front, so its own pid never made that transition. Leaving and
      * returning would make one, but Android blocks a backgrounded app from
      * bringing itself back (startActivity, moveTaskToFront and an alarm's
@@ -2651,10 +2651,10 @@ public class MainActivity extends Activity {
         dismissRoundTripDialog();
         roundTripDialog = new MaterialAlertDialogBuilder(this)
                 .setTitle("Shizuku is running")
-                .setMessage("Shizuku has started but has not handed MuraByte-pixel"
+                .setMessage("Shizuku has started but has not handed MuraByte"
                         + " access yet, and the automatic reconnect did not"
                         + " take.\n\n"
-                        + "Leave MuraByte-pixel and come back once - home, then the"
+                        + "Leave MuraByte and come back once - home, then the"
                         + " app icon or Recents - and it connects on its own:"
                         + " no permission tap, no Shizuku app."
                         + "\n\nThis happens once per start, not on every use.")
@@ -2751,14 +2751,14 @@ public class MainActivity extends Activity {
                 .append("2. use Start via wireless debugging (or pair over USB)\n")
                 .append("3. come back here and press the button again");
         if (result != null && result.needsAuthorization) {
-            message.append("\n\nMuraByte-pixel also has an ADB key waiting to be"
+            message.append("\n\nMuraByte also has an ADB key waiting to be"
                     + " authorized: it can only be approved from a computer"
                     + " (adb devices) or from the prompt the device shows on"
                     + " its own after a reboot.");
         }
         if (result != null && result.noPath) {
             message.append("\n\n").append(
-                    "Once MuraByte-pixel has a root shell or KernelSU, Settings ->"
+                    "Once MuraByte has a root shell or KernelSU, Settings ->"
                             + " Install channel makes this button start Shizuku"
                             + " by itself with no app switch.");
         }
@@ -3323,7 +3323,7 @@ public class MainActivity extends Activity {
                     + "- On a failed attempt the process is parked until you reboot\n"
                     + "- Do not use the device while it runs";
         } else {
-            message = "MuraByte-pixel will run the full root chain:\n\n"
+            message = "MuraByte will run the full root chain:\n\n"
                     + "1. Run the exploit and open a temporary uid=0 shell "
                     + "(CVE-2026-98260)\n"
                     + "2. Late-load KernelSU through a fake credential\n"
@@ -4881,7 +4881,7 @@ public class MainActivity extends Activity {
                         + "start as they would on a real boot\n"
                         + "- Every app closes and the lock screen comes back; "
                         + "it takes about a minute\n"
-                        + "- MuraByte-pixel is killed while it runs, so this screen "
+                        + "- MuraByte is killed while it runs, so this screen "
                         + "will disappear\n\n"
                         + "Requires KernelSU 3.x for the 'ksud soft-reboot' "
                         + "subcommand.")
@@ -4893,7 +4893,7 @@ public class MainActivity extends Activity {
     /**
      * Stores the user's choice for the post-KernelSU SELinux re-apply. The
      * exploit's own permissive write is unaffected; only the {@code setenforce
-     * 0} that MuraByte-pixel repeats through su is skipped.
+     * 0} that MuraByte repeats through su is skipped.
      */
     private void applyKeepPermissive(boolean enabled) {
         AutoRoot.setKeepPermissiveEnabled(this, enabled);
@@ -5164,7 +5164,7 @@ public class MainActivity extends Activity {
                                 + "1. Get a root shell (or just press Install channel)\n"
                                 + "2. Install channel clears SELinux and pins a "
                                 + "persistent localhost ADB port\n"
-                                + "3. Authorize the MuraByte-pixel ADB key once (tap Always allow)\n"
+                                + "3. Authorize the MuraByte ADB key once (tap Always allow)\n"
                                 + "4. Reboot\n\n"
                                 + "After that every boot is automatic as soon as the "
                                 + "device is unlocked - Shizuku is started early at the "
@@ -5553,7 +5553,7 @@ public class MainActivity extends Activity {
             Intent send = new Intent(Intent.ACTION_SEND);
             send.setType("application/zip");
             send.putExtra(Intent.EXTRA_STREAM, stream);
-            send.putExtra(Intent.EXTRA_SUBJECT, "MuraByte-pixel log bundle");
+            send.putExtra(Intent.EXTRA_SUBJECT, "MuraByte log bundle");
             send.setClipData(ClipData.newRawUri("bundle", stream));
             send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
             startActivity(Intent.createChooser(send, "Share the log bundle"));
@@ -5666,7 +5666,7 @@ public class MainActivity extends Activity {
         try {
             ClipboardManager cm = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
             if (cm != null) {
-                cm.setPrimaryClip(ClipData.newPlainText("MuraByte-pixel", logText.getText()));
+                cm.setPrimaryClip(ClipData.newPlainText("MuraByte", logText.getText()));
                 addLog("log copied");
             }
         } catch (Throwable t) {

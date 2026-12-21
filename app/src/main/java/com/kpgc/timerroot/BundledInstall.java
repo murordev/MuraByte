@@ -16,7 +16,7 @@ import java.io.FileOutputStream;
 import java.io.InputStream;
 
 /**
- * Installs the Shizuku and KernelSU manager APKs bundled inside MuraByte-pixel
+ * Installs the Shizuku and KernelSU manager APKs bundled inside MuraByte
  * and opens their apps. The exploit binary and its kernel profiles are staged
  * separately by the Shizuku user service.
  */
@@ -67,7 +67,7 @@ final class BundledInstall {
             } catch (Throwable ignored) {
             }
             Toast.makeText(activity,
-                    "Allow installs for MuraByte-pixel, then tap again",
+                    "Allow installs for MuraByte, then tap again",
                     Toast.LENGTH_LONG).show();
             return;
         }

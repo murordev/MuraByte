@@ -14,5 +14,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "MuraByte-pixel"
+rootProject.name = "MuraByte"
 include ':app'

@@ -145,7 +145,7 @@ final class FailureClassifier {
                     "is not a multiple of timer_alloc"),
             new Sig("binary_old", DETERMINISTIC, null,
                     "does not understand --conf",
-                    "BREAKING CHANGE: MuraByte-pixel app is too old"),
+                    "BREAKING CHANGE: MuraByte app is too old"),
             new Sig("binary_rejected", DETERMINISTIC, null,
                     "installed exploit rejected for this kernel",
                     "timer is not installed"),
