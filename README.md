@@ -22,20 +22,20 @@
 **MuraByte** turns the whole temporary-root workflow into a single action. It checks for the bundled Shizuku and KernelSU Manager, runs the CVE-2026-98260 exploit, and late-loads KernelSU without a PC.
 
 - **One button, full chain:** `Root` → `Open KernelSU`.
-- **Everything bundled in the APK:** the `timer` exploit binary, 213 kernel profiles, Shizuku v13.6.0, and KernelSU Manager v3.3.2 — nothing is downloaded at runtime.
+- **Everything bundled in the APK:** the `timer` exploit binary, 214 kernel profiles, Shizuku v13.6.0, and KernelSU Manager v3.3.2 — nothing is downloaded at runtime.
 - **Material You (Material 3):** dynamic colors, tonal cards, and the official Material 3 Expressive wavy progress indicator while the exploit runs.
 - **No bootloader unlock and no partition writes:** root is temporary and disappears after a reboot.
 
 ## Supported devices
 
-Profiles are matched automatically by exact kernel release (`uname -r`) and page size; dirty builds and Samsung profiles also check the device identity. The bundled 213 profiles cover kernels for:
+Profiles are matched automatically by exact kernel release (`uname -r`) and page size; dirty builds and Samsung profiles also check the device identity. The bundled 214 profiles cover kernels for:
 
 - **Google Pixel** — Pixel 6 / 6 Pro / 6a, 7 / 7 Pro / 7a, 8 / 8 Pro / 8a, 9 / 9 Pro / 9 Pro XL / 9a / 10a, 10 / 10 Pro / 10 Pro XL / 10 Pro Fold, 11 / 11 Pro / 11 Pro XL / 11 Pro Fold.
 - **Samsung Galaxy** — S24 / S24+ / S24 Ultra / S24 FE, S25 / S25+ / S25 Ultra / S25 Edge / S25 FE, S26 / S26 Edge / S26 Ultra / S26 FE, and Galaxy A06 / A07 / A15 / A16 / A17 / A24 / A25 / A26 / A27 / A34 / A36 / A37 / A55 / A56 / A57 (Samsung mode).
 - **OnePlus** — 12, 13, 13R, 16, Ace 3 Pro, Ace 5, Nord 4 / Nord 5, Nord CE 4 Lite, Nord CE 6 / CE 6 Lite, Turbo 6V / 6X / 6X Pro.
 - **OPPO** — Find X7 / X7 Ultra, Find X8 / X8s / X8 Ultra, Find X9 / X9 Pro / X9 Ultra, Find X10 E, Reno14 / Reno15 / Reno16 / Reno17 series, K14 / K15, A6 / A6 Pro / A7, Pad mini.
 - **realme** — GT5 Pro, GT6, Neo7 / GT Neo7, 16 Pro, P4s / P4x, Narzo 90x.
-- **Xiaomi / Redmi / POCO** — Xiaomi 14T, 14 Ultra, 15 / 15 Pro / 15T Pro, 15S Pro, 17 Pro / 17 Pro Max, 18 Pro / 18 Pro Max / 18 Fold, MIX Fold 4, Pad 9 Pro Max; Redmi K70E / K80 / K90 Max / K100 Pro, Note 15 / Note 17 series, 13C / 15 / 15C / A4; POCO C65 / C75 / F7 Pro / F9 Pro / M7 Plus / X6 Pro.
+- **Xiaomi / Redmi / POCO** — Xiaomi 14T, 14 Ultra, 15 / 15 Pro / 15T Pro, 15S Pro, 17 Pro / 17 Pro Max, 18 Pro / 18 Pro Max / 18 Fold, MIX Fold 4, Pad 9 Pro Max; Redmi K70E / K80 / K90 Max / K100 Pro, Note 15 / Note 17 series, 13C / 15 / 15C / A4, A5 / A7; POCO C65 / C71 / C75 / C81x / F7 Pro / F9 Pro / M7 Plus / X6 Pro.
 - **vivo / iQOO** — vivo X200 / X200 Pro / X200 Pro mini / X200s / X200 Ultra, X300 FE, X Fold5, S50 / S60, Y500 / Y600 series; iQOO 12, 13, 15R.
 - **HONOR** — Magic V5, MagicPad 4, GT Pro.
 - **Meizu** — 21 Pro, 22.
@@ -103,7 +103,7 @@ aarch64-linux-android21-clang -O2 -ffunction-sections -fdata-sections \
 
 - `app/` — Android application (Java, Material 3, no Kotlin/Compose)
 - `p7a/timer_p7a.c` — CVE-2026-98260 exploit source
-- `conf/` — 213 HOCON kernel profiles (symbol addresses, struct layouts, slab parameters)
+- `conf/` — 214 HOCON kernel profiles (symbol addresses, struct layouts, slab parameters)
 - `artwork/` — source logo and generated icons
 - `screenshots/` — current app screenshots
 
