@@ -50,7 +50,7 @@ Exact per-build coverage is in `conf/`. A few kernels whose factory config canno
 
 ## Installation
 
-1. Download the latest APK from [**GitHub Releases**](https://github.com/murordev/MuraByte/releases/latest) — direct link: [`MuraByte-v1.0.2.apk`](https://github.com/murordev/MuraByte/releases/download/v1.0.2/MuraByte-v1.0.2.apk). Binaries are distributed only through Releases and are not committed to the source tree.
+1. Download the latest APK from [**GitHub Releases**](https://github.com/murordev/MuraByte/releases/latest) — direct link: [`MuraByte-v1.0.3.apk`](https://github.com/murordev/MuraByte/releases/download/v1.0.3/MuraByte-v1.0.3.apk). Binaries are distributed only through Releases and are not committed to the source tree.
 2. Install it on a supported Android device running Android 16 or newer (see [Supported devices](#supported-devices)).
 3. Open the app and tap **Root**:
    - if Shizuku is not installed yet, the app opens the installer for the bundled Shizuku; after installing, tap **Root** again;
@@ -89,7 +89,7 @@ gradle assembleRelease
 
 # align and sign:
 zipalign -p -f 4 app/build/outputs/apk/release/app-release-unsigned.apk app-release-aligned.apk
-apksigner sign --ks your.keystore --out MuraByte-v1.0.2.apk app-release-aligned.apk
+apksigner sign --ks your.keystore --out MuraByte-v1.0.3.apk app-release-aligned.apk
 ```
 
 The `timer` exploit is built from `p7a/timer_p7a.c` with the Android NDK (aarch64, static):
