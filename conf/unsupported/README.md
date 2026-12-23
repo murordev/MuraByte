@@ -43,6 +43,7 @@ different vulnerability.
 | profile | device | cause |
 |---|---|---|
 | `5.10.236-…-ab14313284` | garnet (Redmi Note 13 Pro 5G / POCO X6 5G) | A |
+| `5.10.246-…-ab15925918` | vivo Y300 5G (V2416 / PD2418MF_EX) | A |
 | `5.15.194-…-ab15212794` | vermeer (Redmi K70 / POCO F6 Pro) | A |
 | `5.15.194-…-ab15936612` | zircon (Redmi Note 13 Pro+ 5G) | A |
 | `5.15.194-…-ab15004895` | zephyr (Redmi Note 17 4G) | A |
