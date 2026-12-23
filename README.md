@@ -70,13 +70,16 @@ adb shell su -c id
 
 > ⚠️ The exploit can cause a kernel panic and reboot. Use it only on devices you own.
 
-## Tested device
+## Tested devices
 
 - **Google Pixel 6 Pro (`raven`)**, Android 17, build `CP3A.261005.002.A1`, SPL 2026-10-05
-- Kernel: `6.1.162-android14-11-g9dd05ae3a1de-ab16261587`, 4K pages
-- Result: `uid=0(root)`, context `u:r:ksu:s0`, KernelSU LKM loaded, SELinux Permissive
+  - Kernel: `6.1.162-android14-11-g9dd05ae3a1de-ab16261587`, 4K pages
+  - Result: `uid=0(root)`, context `u:r:ksu:s0`, KernelSU LKM loaded, SELinux Permissive
+- **Redmi A5 (`serenity`)**, Android 17
+  - Kernel: `6.18.21-android17-5-gf8ee977e062b-ab16100350-4k`, 4K pages
+  - Result: root chain completed on hardware after the v1.0.3 KASLR-slide fix
 
-The kernel profile `conf/6.1.162-android14-11-g9dd05ae3a1de-ab16261587.conf` matches every Pixel running this kernel (Pixel 6/6 Pro/6a/7/7 Pro/7a/8/8 Pro/9, etc. — see `conf/`).
+The Pixel kernel profile `conf/6.1.162-android14-11-g9dd05ae3a1de-ab16261587.conf` matches every Pixel running this kernel (Pixel 6/6 Pro/6a/7/7 Pro/7a/8/8 Pro/9, etc. — see `conf/`). The Redmi A5 uses `conf/6.18.21-android17-5-gf8ee977e062b-ab16100350-4k.conf`.
 
 ## Building
 
