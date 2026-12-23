@@ -72,7 +72,7 @@ adb shell su -c id
 
 ## Tested devices
 
-- **Google Pixel 6 Pro (`raven`)**, Android 17, build `CP3A.261005.002.A1`, SPL 2026-10-05
+- **Google Pixel 6 (`oriole`)** and **Pixel 6 Pro (`raven`)**, Android 17, build `CP3A.261005.002.A1`, SPL 2026-10-05
   - Kernel: `6.1.162-android14-11-g9dd05ae3a1de-ab16261587`, 4K pages
   - Result: `uid=0(root)`, context `u:r:ksu:s0`, KernelSU LKM loaded, SELinux Permissive
 - **Redmi A5 (`serenity`)**, Android 17
