@@ -51,6 +51,7 @@ different vulnerability.
 | `samsung-a15xzh-5.15.189` | Galaxy A15 5G (a15xzh) | A |
 | `samsung-s23-5.15.197` | Galaxy S23 | A |
 | `samsung-s23fe-5.10.240` | Galaxy S23 FE | A |
+| `samsung-m356b-5.15.189` | Galaxy M35 5G (SM-M356B) | A |
 | `6.18.21-android17-5-g5489049a8442-ab16881216-4k` | OPPO Find X10 Pro Max (PMX110, `mars`) | B |
 
 These files are deliberately **not** packaged into the APK (`app/build.gradle`
