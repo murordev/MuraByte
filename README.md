@@ -22,16 +22,16 @@
 **MuraByte** turns the whole temporary-root workflow into a single action. It checks for the bundled Shizuku and KernelSU Manager, runs the CVE-2026-98260 exploit, and late-loads KernelSU without a PC.
 
 - **One button, full chain:** `Root` → `Open KernelSU`.
-- **Everything bundled in the APK:** the `timer` exploit binary, 215 kernel profiles, Shizuku v13.6.0, and KernelSU Manager v3.3.2 — nothing is downloaded at runtime.
+- **Everything bundled in the APK:** the `timer` exploit binary, 216 kernel profiles, Shizuku v13.6.0, and KernelSU Manager v3.3.2 — nothing is downloaded at runtime.
 - **Material You (Material 3):** dynamic colors, tonal cards, and the official Material 3 Expressive wavy progress indicator while the exploit runs.
 - **No bootloader unlock and no partition writes:** root is temporary and disappears after a reboot.
 
 ## Supported devices
 
-Profiles are matched automatically by exact kernel release (`uname -r`) and page size; dirty builds and Samsung profiles also check the device identity. The bundled 215 profiles cover kernels for:
+Profiles are matched automatically by exact kernel release (`uname -r`) and page size; dirty builds and Samsung profiles also check the device identity. The bundled 216 profiles cover kernels for:
 
 - **Google Pixel** — Pixel 6 / 6 Pro / 6a, 7 / 7 Pro / 7a, 8 / 8 Pro / 8a, 9 / 9 Pro / 9 Pro XL / 9a / 10a, 10 / 10 Pro / 10 Pro XL / 10 Pro Fold, 11 / 11 Pro / 11 Pro XL / 11 Pro Fold.
-- **Samsung Galaxy** — S24 / S24+ / S24 Ultra / S24 FE, S25 / S25+ / S25 Ultra / S25 Edge / S25 FE, S26 / S26 Edge / S26 Ultra / S26 FE, and Galaxy A06 / A07 / A15 / A16 / A17 / A24 / A25 / A26 / A27 / A34 / A36 / A37 / A55 / A56 / A57 (Samsung mode).
+- **Samsung Galaxy** — S24 / S24+ / S24 Ultra / S24 FE, S25 / S25+ / S25 Ultra / S25 Edge / S25 FE, S26 / S26 Edge / S26 Ultra / S26 FE, Galaxy Tab A9+ 5G, and Galaxy A06 / A07 / A15 / A16 / A17 / A24 / A25 / A26 / A27 / A34 / A36 / A37 / A55 / A56 / A57 (Samsung mode).
 - **OnePlus** — 12, 13, 13R, 16, Ace 3 Pro, Ace 5, Nord 4 / Nord 5, Nord CE 4 Lite, Nord CE 6 / CE 6 Lite, Turbo 6V / 6X / 6X Pro.
 - **OPPO** — Find X7 / X7 Ultra, Find X8 / X8s / X8 Ultra, Find X9 / X9 Pro / X9 Ultra, Find X10 E, Reno14 / Reno15 / Reno16 / Reno17 series, K14 / K15, A6 / A6 Pro / A7, Pad mini.
 - **realme** — GT5 Pro, GT6, Neo7 / GT Neo7, 16 Pro, P4s / P4x, Narzo 90x.
@@ -50,7 +50,7 @@ Exact per-build coverage is in `conf/`. A few kernels whose factory config canno
 
 ## Installation
 
-1. Download the latest APK from [**GitHub Releases**](https://github.com/murordev/MuraByte/releases/latest) — direct link: [`MuraByte-v1.0.3.apk`](https://github.com/murordev/MuraByte/releases/download/v1.0.3/MuraByte-v1.0.3.apk). Binaries are distributed only through Releases and are not committed to the source tree.
+1. Download the latest APK from [**GitHub Releases**](https://github.com/murordev/MuraByte/releases/latest) — direct link: [`MuraByte-v1.0.4.apk`](https://github.com/murordev/MuraByte/releases/download/v1.0.4/MuraByte-v1.0.4.apk). Binaries are distributed only through Releases and are not committed to the source tree.
 2. Install it on a supported Android device running Android 16 or newer (see [Supported devices](#supported-devices)).
 3. Open the app and tap **Root**:
    - if Shizuku is not installed yet, the app opens the installer for the bundled Shizuku; after installing, tap **Root** again;
@@ -92,7 +92,7 @@ gradle assembleRelease
 
 # align and sign:
 zipalign -p -f 4 app/build/outputs/apk/release/app-release-unsigned.apk app-release-aligned.apk
-apksigner sign --ks your.keystore --out MuraByte-v1.0.3.apk app-release-aligned.apk
+apksigner sign --ks your.keystore --out MuraByte-v1.0.4.apk app-release-aligned.apk
 ```
 
 The `timer` exploit is built from `p7a/timer_p7a.c` with the Android NDK (aarch64, static):
@@ -106,7 +106,7 @@ aarch64-linux-android21-clang -O2 -ffunction-sections -fdata-sections \
 
 - `app/` — Android application (Java, Material 3, no Kotlin/Compose)
 - `p7a/timer_p7a.c` — CVE-2026-98260 exploit source
-- `conf/` — 215 HOCON kernel profiles (symbol addresses, struct layouts, slab parameters)
+- `conf/` — 216 HOCON kernel profiles (symbol addresses, struct layouts, slab parameters)
 - `artwork/` — source logo and generated icons
 - `screenshots/` — current app screenshots
 
