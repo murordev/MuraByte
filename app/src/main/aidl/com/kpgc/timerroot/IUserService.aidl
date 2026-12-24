@@ -129,4 +129,16 @@ interface IUserService {
      * not be mistaken for "dead".
      */
     boolean stageRunning() = 32;
+    /**
+     * Output captured so far by the foreground openRoot() stage, one line per
+     * newline. The app polls this while openRoot() is still waiting so the
+     * exploit's progress lands in the Log tab immediately instead of only
+     * when the run finishes.
+     */
+    String readLiveLog() = 33;
+    /**
+     * Clears the live output buffer before a new foreground run, so polling
+     * never replays lines from the previous attempt.
+     */
+    void clearLiveLog() = 34;
 }

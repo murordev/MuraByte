@@ -157,6 +157,14 @@ public class UserService extends IUserService.Stub {
     /** The parked Samsung `fake` process; never destroyed after success. */
     private Process samsungProcess;
     private final BlockingQueue<String> rootLines = new LinkedBlockingQueue<>();
+    /**
+     * Mirrors the lines the pumps push into {@link #rootLines} so the app can
+     * poll the running stage's output over the binder while openRoot() is
+     * still blocked waiting for the run to finish. Bounded to the tail of a
+     * very long run so a runaway binary cannot fill the service heap.
+     */
+    private final StringBuilder liveRootLog = new StringBuilder();
+    private static final int MAX_LIVE_ROOT_LOG = 65536;
     /** Cached protocol probe result: -1 unknown, 0 legacy binary, 3 current. */
     private volatile int binaryProtocol = -1;
     /** Cached Samsung-marker probe result. */
@@ -1770,6 +1778,7 @@ public class UserService extends IUserService.Stub {
             return "root shell already open";
         }
         String conf = check.args;
+        clearLiveLog();
         try {
             ProcessBuilder pb = new ProcessBuilder(
                     "/system/bin/sh", "-c", BIN + " " + conf + " shell");
@@ -1790,7 +1799,7 @@ public class UserService extends IUserService.Stub {
                 try {
                     String line;
                     while ((line = reader.readLine()) != null) {
-                        rootLines.offer(line);
+                        publishRootLine(line);
                         if (shellLog != null) {
                             try {
                                 shellLog.write((line + "\n")
@@ -1883,6 +1892,7 @@ public class UserService extends IUserService.Stub {
             return "root shell failed\nSamsung ksud is missing - press"
                     + " \"Download exploit\" (or Prepare) to stage it again";
         }
+        clearLiveLog();
         try {
             ProcessBuilder pb = new ProcessBuilder(
                     "/system/bin/sh", "-c", BIN + " " + conf + " fake");
@@ -1897,7 +1907,7 @@ public class UserService extends IUserService.Stub {
                 try {
                     String line;
                     while ((line = reader.readLine()) != null) {
-                        rootLines.offer(line);
+                        publishRootLine(line);
                     }
                 } catch (IOException ignored) {
                 }
@@ -1941,6 +1951,38 @@ public class UserService extends IUserService.Stub {
             return "root shell failed\n" + out.toString().trim();
         } catch (Throwable t) {
             return "openRoot failed: " + t;
+        }
+    }
+
+    /**
+     * One line of the foreground exploit stage: queued for openRoot()'s own
+     * parser and mirrored to the bounded live log polled by the app's Log tab.
+     */
+    private void publishRootLine(String line) {
+        synchronized (liveRootLog) {
+            liveRootLog.append(line).append('\n');
+            if (liveRootLog.length() > MAX_LIVE_ROOT_LOG) {
+                int cut = liveRootLog.indexOf("\n",
+                        liveRootLog.length() - MAX_LIVE_ROOT_LOG);
+                if (cut >= 0) {
+                    liveRootLog.delete(0, cut + 1);
+                }
+            }
+        }
+        rootLines.offer(line);
+    }
+
+    @Override
+    public String readLiveLog() {
+        synchronized (liveRootLog) {
+            return liveRootLog.toString();
+        }
+    }
+
+    @Override
+    public void clearLiveLog() {
+        synchronized (liveRootLog) {
+            liveRootLog.setLength(0);
         }
     }
 

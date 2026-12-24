@@ -58,6 +58,9 @@ import java.util.Date;
 import java.util.List;
 import java.util.Locale;
 
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicInteger;
+
 import rikka.shizuku.Shizuku;
 
 /**
@@ -3405,14 +3408,30 @@ public class MainActivity extends Activity {
                 } catch (Throwable t) {
                     addLog("device probe failed: " + t);
                 }
-                String out = service.openRoot();
+                final AtomicBoolean liveStop = new AtomicBoolean(false);
+                final AtomicInteger liveLines = new AtomicInteger(0);
+                try {
+                    service.clearLiveLog();
+                } catch (Throwable ignored) {
+                }
+                Thread livePoller = startLiveLogPoller(liveStop, liveLines);
+                String out;
+                try {
+                    out = service.openRoot();
+                } finally {
+                    liveStop.set(true);
+                    try {
+                        livePoller.join(1500);
+                    } catch (InterruptedException ignored) {
+                    }
+                }
                 // Only a real uid=0 shell counts; a failed attempt parks the
                 // exploit and prints diagnostics that must not look like
                 // success. A shell left over from an earlier run (activity
                 // recreated, service still bound) is still usable.
                 rootOpen = out.startsWith("root shell ready")
                         || out.contains("root shell already open");
-                addLog(out);
+                addLog(rootResultForLog(out, liveLines.get()));
                 /*
                  * Classify before the UI reacts. Nothing is sent: the verdict
                  * decides whether this run is a real failure (a structural gate
@@ -5689,6 +5708,96 @@ public class MainActivity extends Activity {
         } catch (Throwable ignored) {
         }
         super.onDestroy();
+    }
+
+    /**
+     * Mirrors the output of the foreground stage from the service into the
+     * Log tab while openRoot() is still blocked. The service keeps the live
+     * buffer, so this poller can run on its own daemon thread and never
+     * delays the exploit or its result parsing.
+     */
+    private Thread startLiveLogPoller(final AtomicBoolean stop,
+                                      final AtomicInteger emitted) {
+        Thread t = new Thread(() -> {
+            int consumed = 0;
+            while (true) {
+                consumed = drainLiveLog(consumed, emitted);
+                if (stop.get()) {
+                    break;
+                }
+                try {
+                    Thread.sleep(350);
+                } catch (InterruptedException e) {
+                    break;
+                }
+            }
+            drainLiveLog(consumed, emitted);
+        });
+        t.setDaemon(true);
+        t.start();
+        return t;
+    }
+
+    /**
+     * Reads whatever the service has appended since the last poll and writes
+     * it to the Log tab. A shorter text means the service cleared the buffer
+     * for a new run, so reading restarts from the top.
+     */
+    private int drainLiveLog(int consumed, AtomicInteger emitted) {
+        String text;
+        try {
+            text = service.readLiveLog();
+        } catch (Throwable t) {
+            return consumed;
+        }
+        if (text == null || text.isEmpty()) {
+            return 0;
+        }
+        if (text.length() < consumed) {
+            consumed = 0;
+        }
+        if (text.length() > consumed) {
+            String chunk = text.substring(consumed);
+            consumed = text.length();
+            int lines = 0;
+            for (int i = 0; i < chunk.length(); i++) {
+                if (chunk.charAt(i) == '\n') {
+                    lines++;
+                }
+            }
+            String body = chunk.endsWith("\n")
+                    ? chunk.substring(0, chunk.length() - 1) : chunk;
+            if (!body.isEmpty()) {
+                addLog(body);
+                emitted.addAndGet(lines);
+            }
+        }
+        return consumed;
+    }
+
+    /**
+     * The live poller already put every output line of the stage in the Log
+     * tab. Keep just the status header (and any tail the poller did not see)
+     * from openRoot()'s return value, so a failed run is not printed twice.
+     */
+    private static String rootResultForLog(String out, int streamedLines) {
+        if (out == null) {
+            return "";
+        }
+        if (streamedLines <= 0) {
+            return out;
+        }
+        String[] lines = out.split("\n", -1);
+        if (lines.length <= 1) {
+            return out;
+        }
+        StringBuilder sb = new StringBuilder(lines[0]);
+        int outputLines = lines.length - 1;
+        int skip = Math.min(streamedLines, outputLines);
+        for (int i = 1 + skip; i < lines.length; i++) {
+            sb.append('\n').append(lines[i]);
+        }
+        return sb.toString();
     }
 
     private void addLog(String text) {
