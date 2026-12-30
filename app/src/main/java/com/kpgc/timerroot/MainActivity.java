@@ -3648,10 +3648,17 @@ public class MainActivity extends Activity {
                         failure = "no supported manager (KernelSU, KernelSU-Next, SukiSU, BakaSU)";
                         break;
                     }
-                    if (tail.contains("KSU_MISSING")) {
+                    if (tail.contains("KSU_MISSING")
+                            && !(sawLateLoad && tail.contains("[ksu] module NOT live"))) {
                         failure = "ksud late-load failed - see the [ksu] log lines";
                         break;
                     }
+                    /*
+                     * ksud late-load daemonises: rc=0 only means the loader
+                     * started. A "module NOT live" that follows immediately can
+                     * be the stage script polling too early; let the quiet probe
+                     * below wait for su instead of failing on the first poll.
+                     */
                     /*
                      * The fake-cred stage gave up before ksud could run: the
                      * child never reached euid 0, so the credential swap did

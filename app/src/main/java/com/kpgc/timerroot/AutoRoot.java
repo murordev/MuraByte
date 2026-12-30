@@ -463,14 +463,13 @@ final class AutoRoot {
                 + " to try again.";
     }
 
-    /** Clears the consecutive-crash counter; a finished attempt does this. */
-    static void clearCrashLoop(Context context) {
-        prefs(context).edit()
-                .remove(KEY_INFLIGHT)
-                .remove(KEY_INFLIGHT_BOOT)
-                .remove(KEY_INFLIGHT_PHASE)
-                .putInt(KEY_CRASH_LOOP_COUNT, 0)
-                .commit();
+    /**
+     * Clears the consecutive-crash counter without touching the in-flight
+     * marker, which is settled separately: a user retrying with "Run auto-root
+     * now" must not lose the record of an attempt that is still running.
+     */
+    static void clearCrashLoopCount(Context context) {
+        prefs(context).edit().putInt(KEY_CRASH_LOOP_COUNT, 0).commit();
     }
 
     /** A boot identity that is stable for one boot and changes on the next. */

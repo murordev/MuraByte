@@ -137,9 +137,11 @@ public class AutoRootService extends Service {
         if (force) {
             /*
              * A manual run is an explicit retry: drop the consecutive-crash
-             * counter so the next boot starts from a clean slate.
+             * counter so the next boot starts from a clean slate. The
+             * in-flight marker stays, so an attempt still running can be
+             * counted if the device goes down again.
              */
-            AutoRoot.clearCrashLoop(this);
+            AutoRoot.clearCrashLoopCount(this);
         }
         /*
          * Settle the boot after the foreground notification is up. Starting
@@ -1030,6 +1032,14 @@ public class AutoRootService extends Service {
     private static final int KSU_RECONNECTS = 4;
 
     /**
+     * How long after a `late-load rc=0` a "module NOT live" report is treated
+     * as the stage script polling too early. ksud daemonises and loads the
+     * module asynchronously; the script only polls /proc/modules for about
+     * five seconds, so a slow load can outlive that wait.
+     */
+    private static final long KSU_LOAD_GRACE_MS = 15_000L;
+
+    /**
      * Replaces a shell user service whose binder died. The Shizuku server is
      * normally still alive (only the app_process it spawned went away); if
      * that is gone too, start it again over the local ADB channel first.
@@ -1172,6 +1182,7 @@ public class AutoRootService extends Service {
             long lastProgress = 0;
             int lastLength = service.readLog().length();
             boolean sawLateLoad = false;
+            long lastLateLoad = 0;
             while (System.currentTimeMillis() < deadline) {
                 Thread.sleep(1000);
                 String log = service.readLog();
@@ -1228,6 +1239,24 @@ public class AutoRootService extends Service {
                 }
                 if (log.contains("[ksu] late-load rc=0")) {
                     sawLateLoad = true;
+                    lastLateLoad = System.currentTimeMillis();
+                }
+                /*
+                 * ksud late-load daemonises: the parent returns rc=0 before
+                 * the module has finished loading. The stage script then
+                 * polls /proc/modules for five seconds and, on a slow path,
+                 * exits with "module NOT live" while the load is still in
+                 * flight; the exploit parent parks anyway. Treat that report
+                 * as inconclusive while the grace window is open and let the
+                 * quiet probe below wait for su, instead of failing the stage
+                 * before the module gets there.
+                 */
+                if (log.contains("[ksu] module NOT live")
+                        && System.currentTimeMillis() - lastLateLoad
+                                > KSU_LOAD_GRACE_MS) {
+                    stage.failure = "ksud late-load failed - see the [ksu]"
+                            + " log lines";
+                    return stage;
                 }
                 /*
                  * The exploit parent always parks, even on success, so the
