@@ -134,6 +134,36 @@ public class AutoRootService extends Service {
         final boolean force = ACTION_RUN_NOW.equals(action);
         final boolean prestart = ACTION_PRESTART.equals(action);
         final boolean afterRestart = ACTION_AFTER_RESTART.equals(action);
+        if (force) {
+            /*
+             * A manual run is an explicit retry: drop the consecutive-crash
+             * counter so the next boot starts from a clean slate.
+             */
+            AutoRoot.clearCrashLoop(this);
+        }
+        /*
+         * Settle the boot after the foreground notification is up. Starting
+         * the service as a foreground service creates an obligation that has
+         * to be honoured first: a process stopped before that crashes the
+         * system with a RemoteServiceException and a boot notification. If the
+         * crash-loop brake trips here, the notification states it plainly and
+         * the worker stops the service.
+         */
+        if (!afterRestart && !ACTION_RUN_NOW.equals(action)) {
+            AutoRoot.noteBoot(this);
+            if (AutoRoot.isCrashLoopTripped(this)) {
+                AutoRoot.setEnabled(this, false);
+                final String note = AutoRoot.crashLoopNote(this);
+                AutoRoot.stage(this, note, AutoRoot.STAGE_FAILED);
+                AutoRoot.log(this, "crash-loop brake tripped; auto-root is off");
+                startForeground(NOTIFICATION_ID,
+                        notification("Auto-root paused", note, false, false));
+                foregroundStarted = true;
+                startService(new Intent(this, AutoRootService.class)
+                        .setAction(ACTION_STOP));
+                return START_NOT_STICKY;
+            }
+        }
         /*
          * The resume path republishes the recorded result immediately, so it
          * must not reset the stage to "waiting" or replace the outcome text
@@ -299,6 +329,22 @@ public class AutoRootService extends Service {
         if (!prefs.getBoolean(AutoRoot.KEY_ENABLED, false)) {
             log("auto-root is disabled, stopping");
             finish("Auto-root is off", "Enable it in MuraByte first.", false);
+            return;
+        }
+        /*
+         * Settle the previous boot's attempt before deciding to run. A
+         * regular boot broadcast does this in BootReceiver before starting
+         * the service; this covers a direct start (Run auto-root now, boot
+         * broadcasts racing, or an explicit retry after the brake tripped).
+         */
+        int crashes = AutoRoot.crashLoopCount(this);
+        if (crashes >= AutoRoot.MAX_CRASH_LOOPS) {
+            String note = AutoRoot.crashLoopNote(this);
+            AutoRoot.setEnabled(this, false);
+            AutoRoot.stage(this, note, AutoRoot.STAGE_FAILED);
+            log("crash-loop brake tripped; auto-root is off");
+            finish("Auto-root paused", note, false);
+            stopSelf();
             return;
         }
         boolean restarted = AutoRoot.consumeRestart(this);
@@ -588,6 +634,7 @@ public class AutoRootService extends Service {
              * next one must still see the stage and its original start time.
              */
             AutoRoot.setRunPhase(this, PHASE_FAKE);
+            AutoRoot.markInflight(this, PHASE_FAKE);
             if (AutoRoot.ksuStartedAt(this) <= 0) {
                 AutoRoot.setKsuStartedAt(this, startedAt);
             }
@@ -680,6 +727,12 @@ public class AutoRootService extends Service {
          * process must know a trigger was already spent on this boot.
          */
         AutoRoot.setRunPhase(this, PHASE_SHELL);
+        /*
+         * Mark the attempt in flight on disk before the exploit can touch the
+         * kernel. If the device panics and reboots mid-run, the next boot
+         * sees this marker and counts it toward the crash-loop brake.
+         */
+        AutoRoot.markInflight(this, PHASE_SHELL);
         exploitStarted = true;
         String output;
         try {
@@ -1100,6 +1153,7 @@ public class AutoRootService extends Service {
                 log("watching the KernelSU stage that is already running");
             } else {
                 AutoRoot.setRunPhase(this, PHASE_FAKE);
+                AutoRoot.markInflight(this, PHASE_FAKE);
                 if (AutoRoot.ksuStartedAt(this) <= 0) {
                     AutoRoot.setKsuStartedAt(this, stageStart);
                 }

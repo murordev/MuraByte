@@ -101,6 +101,26 @@ final class AutoRoot {
     static final String KEY_SOFT_RESTART_BOOT = "soft_restart_boot";
     /** Boot id for which the post-restart resume already ran. */
     static final String KEY_RESUME_BOOT = "resume_after_restart_boot";
+    /**
+     * Consecutive boots whose auto-root attempt started but never reached an
+     * outcome (kernel panic, watchdog, battery pull during the exploit), so
+     * the device kept boot-looping. The counter is cleared by any completed
+     * attempt and is only persisted after it has been settled once, which
+     * keeps a normal retry from being miscounted as a crash loop.
+     *
+     * These four keys are the crash-loop brake: the attempt is marked on disk
+     * before the exploit starts, `boot_id` distinguishes a real reboot from a
+     * userspace restart, and reaching MAX_CRASH_LOOPS turns auto-root off on
+     * the next boot instead of running the same panic again.
+     */
+    static final String KEY_INFLIGHT = "attempt_inflight";
+    static final String KEY_INFLIGHT_BOOT = "attempt_inflight_boot";
+    static final String KEY_INFLIGHT_PHASE = "attempt_inflight_phase";
+    static final String KEY_CRASH_LOOP_COUNT = "crash_loop_count";
+    static final String KEY_BOOT_ID = "boot_id_stamp";
+    static final String KEY_BOOT_IDENTITY = "boot_identity";
+    static final String KEY_BOOT_STARTED_AT = "boot_started_at";
+    static final int MAX_CRASH_LOOPS = 2;
 
     static final int STAGE_RUNNING = 0;
     static final int STAGE_OK = 1;
@@ -317,6 +337,142 @@ final class AutoRoot {
         return prefs(context).getInt(KEY_ADB_PORT, DEFAULT_ADB_PORT);
     }
 
+    // ---------------------------------------------- crash-loop protection
+
+    /** Unix seconds of the boot (from /proc/stat btime), or 0 if unreadable. */
+    static long bootEpoch(Context context) {
+        return bootEpoch();
+    }
+
+    static long bootEpoch() {
+        return bootEpochFile(new File("/proc/stat"));
+    }
+
+    /** Reads "btime <seconds>" from a /proc/stat-style file; 0 on failure. */
+    static long bootEpochFile(File stat) {
+        try (java.io.BufferedReader in = new java.io.BufferedReader(
+                new java.io.InputStreamReader(
+                        new java.io.FileInputStream(stat),
+                        java.nio.charset.StandardCharsets.UTF_8))) {
+            String line;
+            while ((line = in.readLine()) != null) {
+                if (line.startsWith("btime ")) {
+                    return Long.parseLong(line.substring("btime ".length()).trim());
+                }
+            }
+        } catch (Throwable ignored) {
+        }
+        return 0;
+    }
+
+    /**
+     * Identifies one real kernel boot independently of the wall clock (which
+     * NTP can change) and of the userspace soft restart (which keeps btime but
+     * changes the uptime-derived boot id). Returns null when the kernel has not
+     * exposed btime yet, so callers never compare half-known identifiers.
+     */
+    static String bootIdentity(Context context) {
+        long epoch = bootEpoch(context);
+        return epoch <= 0 ? null : epoch + ":" + bootId();
+    }
+
+    /** Unix time when this boot's identity was established, or 0. */
+    static long bootStartedAt(Context context) {
+        long boot = bootId();
+        if (prefs(context).getLong(KEY_BOOT_ID, Long.MIN_VALUE) != boot) {
+            return 0;
+        }
+        return prefs(context).getLong(KEY_BOOT_STARTED_AT, 0);
+    }
+
+    /**
+     * Settles the previous boot and records the identity of this one. Called
+     * once per boot (from BootReceiver and again from AutoRootService, which
+     * is idempotent for the same boot): if the previous attempt was still in
+     * flight and the boot id changed, the device rebooted without reaching an
+     * outcome, so the consecutive-crash counter grows. Returns the resulting
+     * count (0 after a completed attempt or a clean boot).
+     */
+    static int noteBoot(Context context) {
+        SharedPreferences prefs = prefs(context);
+        long boot = bootId();
+        if (prefs.getLong(KEY_BOOT_ID, Long.MIN_VALUE) == boot) {
+            return prefs.getInt(KEY_CRASH_LOOP_COUNT, 0);
+        }
+        String now = bootIdentity(context);
+        if (now == null) {
+            return prefs.getInt(KEY_CRASH_LOOP_COUNT, 0);
+        }
+        int count = prefs.getInt(KEY_CRASH_LOOP_COUNT, 0);
+        boolean inflight = prefs.getBoolean(KEY_INFLIGHT, false);
+        long inflightBoot = prefs.getLong(KEY_INFLIGHT_BOOT, Long.MIN_VALUE);
+        if (inflight && inflightBoot != boot) {
+            /*
+             * The previous attempt started and never printed an outcome. A
+             * userspace restart keeps the boot id, so this can only be a
+             * real reboot: a panic, watchdog reset or long-press reset during
+             * the exploit. Count it; any completed outcome clears it again in
+             * clearRunPhase().
+             */
+            count = Math.min(count + 1, MAX_CRASH_LOOPS);
+        } else if (inflight && inflightBoot == boot) {
+            // Boot id is stable across a soft restart; nothing to count.
+        }
+        prefs.edit()
+                .remove(KEY_INFLIGHT)
+                .remove(KEY_INFLIGHT_BOOT)
+                .remove(KEY_INFLIGHT_PHASE)
+                .putLong(KEY_BOOT_ID, boot)
+                .putString(KEY_BOOT_IDENTITY, now)
+                .putLong(KEY_BOOT_STARTED_AT, System.currentTimeMillis())
+                .putInt(KEY_CRASH_LOOP_COUNT, count)
+                .commit();
+        return count;
+    }
+
+    /**
+     * Marks that an exploit attempt is in flight before any destructive step
+     * can run. Written with commit() so it is on disk before the kernel is
+     * touched; only a finished run clears it.
+     */
+    static void markInflight(Context context, String phase) {
+        prefs(context).edit()
+                .putBoolean(KEY_INFLIGHT, true)
+                .putLong(KEY_INFLIGHT_BOOT, bootId())
+                .putString(KEY_INFLIGHT_PHASE, phase == null ? "" : phase)
+                .commit();
+    }
+
+    static int crashLoopCount(Context context) {
+        return prefs(context).getInt(KEY_CRASH_LOOP_COUNT, 0);
+    }
+
+    static boolean isCrashLoopTripped(Context context) {
+        return crashLoopCount(context) >= MAX_CRASH_LOOPS;
+    }
+
+    /** Human-readable reason for the last brake trip, for the log bundle. */
+    static String crashLoopNote(Context context) {
+        int count = crashLoopCount(context);
+        if (count < MAX_CRASH_LOOPS) {
+            return "";
+        }
+        return "Auto-root stopped after " + count + " consecutive boots did"
+                + " not reach an outcome (the device most likely rebooted"
+                + " while the exploit was running). Turn auto-root back on"
+                + " to try again.";
+    }
+
+    /** Clears the consecutive-crash counter; a finished attempt does this. */
+    static void clearCrashLoop(Context context) {
+        prefs(context).edit()
+                .remove(KEY_INFLIGHT)
+                .remove(KEY_INFLIGHT_BOOT)
+                .remove(KEY_INFLIGHT_PHASE)
+                .putInt(KEY_CRASH_LOOP_COUNT, 0)
+                .commit();
+    }
+
     /** A boot identity that is stable for one boot and changes on the next. */
     static long bootId() {
         return (System.currentTimeMillis() - SystemClock.elapsedRealtime()) / 30000L;
@@ -475,11 +631,19 @@ final class AutoRoot {
         return prefs(context).getString(KEY_RUN_PHASE, "");
     }
 
-    /** Clears the in-flight stage bookkeeping (phase and its start time). */
+    /**
+     * Clears the in-flight stage bookkeeping (phase and its start time) and
+     * settles the attempt: it reached an outcome, so this boot was not a
+     * crash loop and the consecutive-crash counter resets.
+     */
     static void clearRunPhase(Context context) {
         prefs(context).edit()
                 .remove(KEY_RUN_PHASE)
                 .remove(KEY_KSU_STARTED_AT)
+                .remove(KEY_INFLIGHT)
+                .remove(KEY_INFLIGHT_BOOT)
+                .remove(KEY_INFLIGHT_PHASE)
+                .putInt(KEY_CRASH_LOOP_COUNT, 0)
                 .commit();
     }
 

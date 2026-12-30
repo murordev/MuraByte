@@ -37,6 +37,31 @@ public class BootReceiver extends BroadcastReceiver {
         }
         AutoRoot.log(context, "received " + action);
         /*
+         * Account for the previous boot before anything is started. If the
+         * last auto-root attempt started but never finished (the device
+         * panicked and rebooted while the exploit ran), the consecutive count
+         * grows; after MAX_CRASH_LOOPS boots the brake turns auto-root off
+         * instead of running the same panic again. The counter survives
+         * across boots because it is stored in device-protected prefs.
+         */
+        if (!AutoRoot.softRestartDoneThisBoot(context)) {
+            int crashes = AutoRoot.noteBoot(context);
+            if (crashes > 0) {
+                AutoRoot.log(context, "unfinished attempt in a previous boot ("
+                        + crashes + "/" + AutoRoot.MAX_CRASH_LOOPS + ")");
+            }
+            if (AutoRoot.isCrashLoopTripped(context)) {
+                AutoRoot.setEnabled(context, false);
+                AutoRoot.stage(context,
+                        "Auto-root paused after " + crashes
+                                + " boots without an outcome. Open MuraByte"
+                                + " and turn it back on to retry.",
+                        AutoRoot.STAGE_FAILED);
+                AutoRoot.log(context, "crash-loop brake tripped; auto-root is off");
+                return;
+            }
+        }
+        /*
          * A userspace restart re-sends these broadcasts while the kernel (and
          * KernelSU) never went away. The exploit must not run again - it is
          * one-shot per boot - so hand off to the resume path instead, which
