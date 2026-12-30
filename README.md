@@ -37,7 +37,7 @@ Profiles are matched automatically by exact kernel release (`uname -r`) and page
 - **realme** — GT5 Pro, GT6, Neo7 / GT Neo7, 16 Pro, P4s / P4x, Narzo 90x.
 - **Xiaomi / Redmi / POCO** — Xiaomi 14T, 14 Ultra, 15 / 15 Pro / 15T Pro, 15S Pro, 17 Pro / 17 Pro Max, 18 Pro / 18 Pro Max / 18 Fold, MIX Fold 4, Pad 9 Pro Max; Redmi K70E / K80 / K90 Max / K100 Pro, Note 15 / Note 17 series, 13C / 15 / 15C / A4, A5 / A7; POCO C65 / C71 / C75 / C81x / F7 Pro / F9 Pro / M7 Plus / X6 Pro.
 - **Nothing** — Phone (3a) / Phone (3a) Pro (`Asteroids`).
-- **vivo / iQOO** — vivo T4x 5G, X200 / X200 Pro / X200 Pro mini / X200s / X200 Ultra, X300 FE, X Fold5, S50 / S60, Y500 / Y600 series; iQOO 12, 13, 15R.
+- **vivo / iQOO** — vivo T4x 5G, iQOO Z10x 5G, X200 / X200 Pro / X200 Pro mini / X200s / X200 Ultra, X300 FE, X Fold5, S50 / S60, Y500 / Y600 series; iQOO 12, 13, 15R.
 - **HONOR** — Magic V5, MagicPad 4, GT Pro.
 - **Meizu** — 21 Pro, 22.
 
@@ -51,7 +51,7 @@ Exact per-build coverage is in `conf/`. A few kernels whose factory config canno
 
 ## Installation
 
-1. Download the latest APK from [**GitHub Releases**](https://github.com/murordev/MuraByte/releases/latest) — direct link: [`MuraByte-v1.0.8.apk`](https://github.com/murordev/MuraByte/releases/download/v1.0.8/MuraByte-v1.0.8.apk). Binaries are distributed only through Releases and are not committed to the source tree.
+1. Download the latest APK from [**GitHub Releases**](https://github.com/murordev/MuraByte/releases/latest) — direct link: [`MuraByte-v1.0.9.apk`](https://github.com/murordev/MuraByte/releases/download/v1.0.9/MuraByte-v1.0.9.apk). Binaries are distributed only through Releases and are not committed to the source tree.
 2. Install it on a supported Android device running Android 16 or newer (see [Supported devices](#supported-devices)).
 3. Open the app and tap **Root**:
    - if Shizuku is not installed yet, the app opens the installer for the bundled Shizuku; after installing, tap **Root** again;
@@ -93,7 +93,7 @@ gradle assembleRelease
 
 # align and sign:
 zipalign -p -f 4 app/build/outputs/apk/release/app-release-unsigned.apk app-release-aligned.apk
-apksigner sign --ks your.keystore --out MuraByte-v1.0.8.apk app-release-aligned.apk
+apksigner sign --ks your.keystore --out MuraByte-v1.0.9.apk app-release-aligned.apk
 ```
 
 The `timer` exploit is built from `p7a/timer_p7a.c` with the Android NDK (aarch64, static):
